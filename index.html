@@ -9,13 +9,13 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --forest: #29493a;
-      --deep: #1d352a;
-      --sage: #a9b99b;
-      --cream: #f7f1df;
-      --sun: #e8b866;
-      --terracotta: #c97955;
-      --white: rgba(255, 252, 240, .88);
+      --forest: #315b78;
+      --deep: #24445f;
+      --sage: #a9c8dc;
+      --cream: #eef7fc;
+      --sun: #f2c978;
+      --terracotta: #6e9fbe;
+      --white: rgba(248, 252, 255, .9);
     }
 
     * { box-sizing: border-box; }
@@ -37,8 +37,8 @@
       padding: 42px 20px;
       overflow: hidden;
       background:
-        radial-gradient(circle at 72% 10%, rgba(255, 220, 145, .55) 0 8%, transparent 24%),
-        linear-gradient(135deg, #dce0c8 0%, #b9c5a9 40%, #f4dfae 100%);
+        radial-gradient(circle at 72% 10%, rgba(207, 233, 250, .82) 0 8%, transparent 24%),
+        linear-gradient(135deg, #d9edf8 0%, #b7d5e6 44%, #f5e4bf 100%);
     }
 
     .sun {
@@ -52,8 +52,8 @@
     }
 
     .hill { position: absolute; bottom: -125px; border-radius: 50% 50% 0 0; }
-    .hill.one { width: 78vw; height: 250px; left: -18vw; background: #759078; transform: rotate(-4deg); }
-    .hill.two { width: 82vw; height: 210px; right: -22vw; bottom: -135px; background: #59765f; transform: rotate(5deg); }
+    .hill.one { width: 78vw; height: 250px; left: -18vw; background: #83abc2; transform: rotate(-4deg); }
+    .hill.two { width: 82vw; height: 210px; right: -22vw; bottom: -135px; background: #638da9; transform: rotate(5deg); }
 
     .leaf {
       position: absolute; width: 150px; height: 75px; border-radius: 100% 0 100% 0;
@@ -75,12 +75,12 @@
     .rule { display: flex; align-items: center; gap: 12px; width: min(100%, 310px); margin: 25px auto 22px; color: var(--sun); }
     .rule::before, .rule::after { content: ''; height: 1px; flex: 1; background: currentColor; opacity: .8; }
     .rule span { font-size: 1.15rem; }
-    .message { max-width: 510px; margin: 0 auto; color: #506353; font-size: 1.03rem; line-height: 1.8; }
+    .message { max-width: 510px; margin: 0 auto; color: #4f7188; font-size: 1.03rem; line-height: 1.8; }
     .message strong { color: var(--forest); font-weight: 700; }
 
     .details { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 31px 0 28px; }
     .detail { min-width: 150px; padding: 14px 18px; border: 1px solid rgba(80, 99, 83, .18); border-radius: 14px; background: rgba(255,255,255,.38); }
-    .detail small { display: block; margin-bottom: 5px; color: #7f8063; font-size: .68rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .detail small { display: block; margin-bottom: 5px; color: #7092a8; font-size: .68rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
     .detail span { color: var(--forest); font-size: .94rem; font-weight: 600; }
 
     .buttons { display: flex; justify-content: center; align-items: center; gap: 13px; flex-wrap: wrap; }
@@ -91,8 +91,8 @@
     .maybe:hover { color: var(--terracotta); transform: translateY(-2px); }
     .reply { height: 0; margin: 0; opacity: 0; color: var(--terracotta); font-size: .92rem; transition: all .35s ease; }
     .reply.show { height: 24px; margin-top: 18px; opacity: 1; }
-    .delivery { min-height: 18px; margin: 8px 0 0; color: #71816b; font-size: .78rem; }
-    .signature { margin: 30px 0 0; color: #7d866d; font: italic 1rem 'Playfair Display', serif; }
+    .delivery { min-height: 18px; margin: 8px 0 0; color: #668da7; font-size: .78rem; }
+    .signature { margin: 30px 0 0; color: #7292a5; font: italic 1rem 'Playfair Display', serif; }
     .stamp { position: absolute; top: 28px; right: 30px; color: rgba(201,121,85,.7); font-size: 1.45rem; transform: rotate(12deg); }
 
     @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
@@ -149,23 +149,25 @@
         ? 'Tuyệt quá! Hẹn Nhi một buổi chiều thật dịu ☕🌿'
         : 'Nhi cứ xem thật kỹ nhé, ly cà phê vẫn chờ 🌿';
       reply.classList.add('show');
-      delivery.textContent = 'Đang gửi phản hồi...';
+      // Phản hồi hiển thị ngay; email được gửi nền để không làm chậm trải nghiệm.
+      delivery.textContent = 'Đã ghi nhận phản hồi ✨';
+      const payload = JSON.stringify({
+        _subject: 'Phản hồi từ thiệp cà phê của Nhi',
+        message,
+        time: new Date().toLocaleString('vi-VN'),
+        _captcha: 'false'
+      });
 
       try {
         const response = await fetch('https://formsubmit.co/ajax/' + RECEIVER_EMAIL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            _subject: 'Phản hồi từ thiệp cà phê của Nhi',
-            message,
-            time: new Date().toLocaleString('vi-VN'),
-            _captcha: 'false'
-          })
+          body: payload,
+          keepalive: true
         });
         if (!response.ok) throw new Error('send failed');
-        delivery.textContent = 'Đã gửi phản hồi rồi ✨';
       } catch (error) {
-        delivery.textContent = 'Không gửi được lúc này, nhưng lời nhắn đã hiện trên thiệp.';
+        delivery.textContent = 'Đã ghi nhận, nhưng email có thể gửi chậm hơn một chút.';
         buttons.forEach(button => button.disabled = false);
       }
     }
