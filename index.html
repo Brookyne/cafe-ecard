@@ -122,8 +122,8 @@
       </p>
 
       <div class="details">
-        <div class="detail"><small>Thời gian</small><span>Một chiều thật gần</span></div>
-        <div class="detail"><small>Địa điểm</small><span>Một góc thật xanh</span></div>
+        <div class="detail"><small>Thời gian</small><span>18h</span></div>
+        <div class="detail"><small>Địa điểm</small><span>Nhà Ba Coffee</span></div>
       </div>
 
       <div class="buttons">
@@ -137,9 +137,6 @@
   </main>
 
   <script>
-    // Thay địa chỉ này bằng email đã xác nhận trước khi đưa website lên mạng.
-    const RECEIVER_EMAIL = 'pnguyen196196@gmail.com';
-
     async function sendResponse(message) {
       const reply = document.getElementById('reply');
       const delivery = document.getElementById('delivery');
@@ -151,23 +148,20 @@
       reply.classList.add('show');
       // Phản hồi hiển thị ngay; email được gửi nền để không làm chậm trải nghiệm.
       delivery.textContent = 'Đã ghi nhận phản hồi ✨';
-      const payload = JSON.stringify({
-        _subject: 'Phản hồi từ thiệp cà phê của Nhi',
-        message,
-        time: new Date().toLocaleString('vi-VN'),
-        _captcha: 'false'
-      });
-
       try {
-        const response = await fetch('https://formsubmit.co/ajax/' + RECEIVER_EMAIL, {
+        const response = await fetch('/api/send-response', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: payload,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message,
+            time: new Date().toLocaleString('vi-VN')
+          }),
           keepalive: true
         });
         if (!response.ok) throw new Error('send failed');
+        delivery.textContent = 'Đã gửi phản hồi qua email ✨';
       } catch (error) {
-        delivery.textContent = 'Đã ghi nhận, nhưng email có thể gửi chậm hơn một chút.';
+        delivery.textContent = 'Đã ghi nhận, nhưng email chưa gửi được.';
         buttons.forEach(button => button.disabled = false);
       }
     }
